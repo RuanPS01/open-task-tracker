@@ -167,6 +167,7 @@ Toda entrada passa pelo esquema zod de `@ott/shared`.
 | `tasks.importJson(workspaceId, text, { defaultProjectId })` | Refaz a mesma análise e grava tudo num lote; devolve `{ created, tasks }` ou `IMPORT_INVALID` |
 | `dependencies.list`, `create`, `update`, `remove` | Dependências |
 | `timeEntries.list(workspaceId, from, to)` | Apontamentos da própria pessoa que tocam o intervalo |
+| `timeEntries.listByTask(workspaceId, taskId)` | Apontamentos da própria pessoa numa tarefa (sem os das subtarefas), do mais recente para o mais antigo, inclusive o que está rodando. Janela da tarefa |
 | `timeEntries.create` | Apontamento manual (`start` e `stop` obrigatórios) |
 | `timeEntries.start` | Inicia cronômetro (para o anterior, em qualquer workspace) |
 | `timeEntries.update`, `stop`, `remove` | Só os próprios apontamentos |
@@ -255,7 +256,9 @@ das tarefas.
 ### Índices
 
 Consultas usam só igualdade, `array-contains` e um intervalo num campo, que o Firestore
-indexa sozinho. A única exceção é a lista de apontamentos do cronômetro (`userId` igual
+indexa sozinho (os apontamentos de uma tarefa, `userId` e `taskId` iguais, são duas
+igualdades sem ordenação: o Firestore junta os índices simples e a ordem é feita no
+serviço). A única exceção é a lista de apontamentos do cronômetro (`userId` igual
 e `start` num intervalo), que usa o índice composto de `firestore.indexes.json`. Sem ele
 publicado, a tela do cronômetro mostra o erro `FIRESTORE_INDEX`.
 

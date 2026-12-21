@@ -591,6 +591,39 @@ export function registerSuites(makeEnv: () => Promise<TestEnv>): void {
       expect(await tracked()).toEqual({ site: 0, app: 0, task: 0 });
     });
 
+    it('lista os apontamentos da própria pessoa numa tarefa, do mais recente para o mais antigo', async () => {
+      const project = await api().projects.create(wid(), { name: 'Site', color: '#0b83d9' });
+      const task = await api().tasks.create(wid(), { name: 'Layout', projectId: project.id });
+      const sub = await api().tasks.create(wid(), { name: 'Rodapé', parentId: task.id });
+      const older = await api().timeEntries.create(wid(), { taskId: task.id, start: '2026-10-12T12:00:00Z', stop: '2026-10-12T13:00:00Z' });
+      const newer = await api().timeEntries.create(wid(), { taskId: task.id, start: '2026-10-13T09:00:00Z', stop: '2026-10-13T09:30:00Z' });
+      await api().timeEntries.create(wid(), { taskId: sub.id, start: '2026-10-13T10:00:00Z', stop: '2026-10-13T11:00:00Z' });
+      await api().timeEntries.create(wid(), { projectId: project.id, start: '2026-10-13T11:00:00Z', stop: '2026-10-13T12:00:00Z' });
+      const running = await api().timeEntries.start(wid(), { taskId: task.id });
+
+      const list = await api().timeEntries.listByTask(wid(), task.id);
+      expect(list.map((entry) => entry.id)).toEqual([running.id, newer.id, older.id]);
+      expect(list[1]!.duration).toBe(1800);
+      expect(list[0]!.stop).toBeNull();
+
+      // Apontamento de outra pessoa na mesma tarefa não aparece para quem não é dono.
+      const bruno = await join('Bruno');
+      await env.loginAs(bruno);
+      await api().timeEntries.create(wid(), { taskId: task.id, start: '2026-10-14T12:00:00Z', stop: '2026-10-14T13:00:00Z' });
+      expect(await api().timeEntries.listByTask(wid(), task.id)).toHaveLength(1);
+      await env.loginAs(ana);
+      expect(await api().timeEntries.listByTask(wid(), task.id)).toHaveLength(3);
+    });
+
+    it('não lista apontamentos de tarefa em workspace de outra pessoa', async () => {
+      const task = await api().tasks.create(wid(), { name: 'Interna' });
+      await api().timeEntries.create(wid(), { taskId: task.id, start: '2026-10-12T12:00:00Z', stop: '2026-10-12T13:00:00Z' });
+      await env.signup('Carla');
+      await expectCode(api().timeEntries.listByTask(wid(), task.id), 'NOT_FOUND');
+      await env.loginAs(ana);
+      await expectCode(api().timeEntries.listByTask(wid(), ''), 'VALIDATION');
+    });
+
     it('não deixa editar apontamento de outra pessoa', async () => {
       const entry = await api().timeEntries.create(wid(), { start: '2026-10-12T12:00:00Z', stop: '2026-10-12T13:00:00Z' });
       const bruno = await join('Bruno');

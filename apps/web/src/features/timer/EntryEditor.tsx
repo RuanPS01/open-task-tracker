@@ -1,6 +1,6 @@
 // Modal de apontamento: cria (arrastando no calendário) ou edita um apontamento.
 import { formatClock, fromIsoDate, toIsoDate, type Id, type TimeEntry } from '@ott/shared';
-import { CircleDollarSign, Copy, Folder, Hash, Trash2 } from 'lucide-react';
+import { CircleDollarSign, Copy, Folder, Hash, ListChecks, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useProjectMap } from '../../data/projects';
 import { useTasks } from '../../data/tasks';
@@ -9,6 +9,8 @@ import { useTags } from '../../data/workspace';
 import { ProjectTaskPicker } from '../../components/pickers/ProjectTaskPicker';
 import pickerStyles from '../../components/pickers/Picker.module.css';
 import { TagPicker } from '../../components/pickers/TagPicker';
+import { TaskPicker } from '../../components/pickers/TaskPicker';
+import { TaskStatusIcon } from '../../components/pickers/TaskStatus';
 import { DurationInput, TimeInput } from '../../components/pickers/TimeInputs';
 import { Button } from '../../components/ui/Button';
 import { Calendar } from '../../components/ui/Calendar';
@@ -158,20 +160,36 @@ export function EntryEditor({ state, onClose }: { state: EntryEditorState; onClo
       />
       <div className={styles.links}>
         <ProjectTaskPicker
-          value={{ projectId, taskId }}
+          projectsOnly
+          value={{ projectId, taskId: null }}
           onChange={(value) => {
+            // Trocar de projeto solta a tarefa do projeto anterior.
+            if (value.projectId !== projectId) setTaskId(null);
             setProjectId(value.projectId);
-            setTaskId(value.taskId);
           }}
           trigger={({ ref, getProps }) => (
             <button ref={ref} type="button" className={`${pickerStyles.trigger} ${project ? '' : pickerStyles.dashed}`} {...getProps()}>
               {project ? (
-                <ProjectLabel name={project.name} color={project.color} taskName={task?.name} />
+                <ProjectLabel name={project.name} color={project.color} />
               ) : (
                 <>
-                  <Folder size={14} /> {t.timer.projectOrTask}
+                  <Folder size={14} /> {t.timer.project}
                 </>
               )}
+            </button>
+          )}
+        />
+        <TaskPicker
+          value={{ projectId, taskId }}
+          onChange={(value, picked) => {
+            setProjectId(value.projectId);
+            setTaskId(value.taskId);
+            if (picked && !description.trim()) setDescription(picked.name);
+          }}
+          trigger={({ ref, getProps }) => (
+            <button ref={ref} type="button" className={`${pickerStyles.trigger} ${task ? '' : pickerStyles.dashed}`} {...getProps()}>
+              {task ? <TaskStatusIcon task={task} size={14} /> : <ListChecks size={14} />}
+              <span className={pickerStyles.triggerText}>{task ? task.name : t.timer.task}</span>
             </button>
           )}
         />

@@ -1,5 +1,7 @@
-// Seletor "Projeto ou tarefa" do cronômetro e das tarefas: busca, agrupa por cliente,
-// abre as tarefas de cada projeto e permite criar projeto sem sair do fluxo.
+// Seletor "Projeto ou tarefa" das linhas do cronômetro (Lista e Planilha): busca, agrupa
+// por cliente, abre as tarefas abertas de cada projeto e permite criar projeto sem sair do
+// fluxo. Com `projectsOnly` escolhe só o projeto (janela da tarefa, barra do cronômetro e
+// apontamento, que escolhem a tarefa no TaskPicker).
 import { PROJECT_COLORS, type Id, type Project, type Task } from '@ott/shared';
 import clsx from 'clsx';
 import { ChevronDown, ChevronRight, CircleSlash, Plus } from 'lucide-react';
@@ -33,7 +35,8 @@ export function ProjectTaskPicker({ value, onChange, trigger, projectsOnly = fal
   const { data: tasks = [] } = useTasks();
   const createProject = useCreateProject();
   const [query, setQuery] = useState('');
-  const [expanded, setExpanded] = useState<Set<Id>>(new Set());
+  // O projeto já escolhido abre com as tarefas à mostra, para trocar de tarefa num clique.
+  const [expanded, setExpanded] = useState<Set<Id>>(() => new Set(value.projectId ? [value.projectId] : []));
 
   const normalized = query.trim().toLowerCase();
   const tasksByProject = useMemo(() => {

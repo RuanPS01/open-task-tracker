@@ -31,7 +31,7 @@ Ele responde a três perguntas de uma equipe pequena ou média:
 
 | Toggl Track | Open Task Tracker | Estado |
 |---|---|---|
-| Timer (barra "What are you working on?", projeto ou tarefa, tags, faturável) | Cronômetro, `TimerBar` | `[implementado]` |
+| Timer (barra "What are you working on?", projeto ou tarefa, tags, faturável) | Cronômetro, `TimerBar`, com seletores separados de projeto e de tarefa aberta | `[implementado]` |
 | Modo manual de apontamento | Modo manual da barra | `[implementado]` |
 | Visões Calendar, List e Timesheet | Calendário, Lista e Planilha | `[implementado]` |
 | Arrastar no calendário para criar, mover e redimensionar | Igual | `[implementado]` |
@@ -120,6 +120,9 @@ afetados.
 | Janela da tarefa centralizada (criação e edição), em duas colunas em telas largas | `[implementado]` |
 | Ícone da aba na cor do tema do workspace | `[implementado]` |
 | Importação por JSON com a ordem dos cartões no Quadro (`boardPlacement`) e o status de cada subtarefa | `[implementado]` |
+| Tarefa aberta do projeto na barra do cronômetro e no editor de apontamento (seletor "Tarefa") | `[implementado]` |
+| Janela da tarefa: iniciar cronômetro, adicionar intervalo (início e fim) e "Meus apontamentos" editáveis | `[implementado]` |
+| Progresso da tarefa em cinco estados (0 a 100% de 25 em 25) | `[implementado]` |
 | Reordenar subtarefas arrastando dentro do cartão e do painel (hoje seguem a ordem do Gantt) | `[planejado]` |
 | Projetos, visão geral, Gantt, caminho crítico, cascata | `[implementado]` |
 | Linha do tempo de capacidade | `[implementado]` |

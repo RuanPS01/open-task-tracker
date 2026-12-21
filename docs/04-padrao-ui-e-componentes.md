@@ -87,7 +87,7 @@ sem rolagem horizontal da página.
 | Tela sem dados | `EmptyState` com ilustração, título, texto e ação | Tarefas vazias |
 | Carregando | `LoadingBlock` na primeira carga; esmaecer na recarga | Relatórios |
 | Edição na própria linha | Campo que grava ao sair (blur) ou Enter, Esc cancela | Descrição na Lista do cronômetro |
-| Salvamento | Janela da tarefa trabalha num rascunho, nova ou existente: "Criar tarefa" ou "Salvar" (Ctrl+Enter) grava. Na existente a barra do rodapé mostra "Tudo salvo" ou "Alterações não salvas" com Descartar; fechar ou abrir outra tarefa com alterações pendentes faz a barra perguntar (Continuar editando, Descartar, Salvar) em vez de abrir outro diálogo. Listas de outros registros (subtarefas, dependências) e ações rápidas (concluir no cabeçalho, cronômetro) gravam na hora | Janela da tarefa |
+| Salvamento | Janela da tarefa trabalha num rascunho, nova ou existente: "Criar tarefa" ou "Salvar" (Ctrl+Enter) grava. Na existente a barra do rodapé mostra "Tudo salvo" ou "Alterações não salvas" com Descartar; fechar ou abrir outra tarefa com alterações pendentes faz a barra perguntar (Continuar editando, Descartar, Salvar) em vez de abrir outro diálogo. Listas de outros registros (subtarefas, dependências, apontamentos e intervalos de tempo) e ações rápidas (concluir no cabeçalho, cronômetro) gravam na hora | Janela da tarefa |
 | Arrastar para ordenar | Eventos de ponteiro com cartão fantasma seguindo o ponteiro, espaço reservado no destino e rolagem automática nos dois eixos perto das bordas (`useBoardDrag`); Esc cancela; destino que recusa fica com borda vermelha; Alt + setas faz o mesmo pelo teclado | Cartões do Quadro |
 | Criar no lugar | Botão no pé da lista abre um campo; Enter cria e mantém aberto para a próxima, Esc fecha, botão de expandir leva o texto para a janela da tarefa | "Adicionar tarefa" nas colunas do Quadro |
 
@@ -118,7 +118,9 @@ move o cartão em foco no Quadro. Os dois aparecem na lista do `?`.
 
 | Componente | Arquivo | Para que serve |
 |---|---|---|
-| `ProjectTaskPicker` | `ProjectTaskPicker.tsx` | "Projeto ou tarefa": busca, agrupa por cliente, expande tarefas, cria projeto. `projectsOnly` para escolher só projeto |
+| `ProjectTaskPicker` | `ProjectTaskPicker.tsx` | "Projeto ou tarefa": busca, agrupa por cliente, expande as tarefas abertas de cada projeto (o botão com a contagem; o projeto já escolhido abre expandido), cria projeto. `projectsOnly` para escolher só projeto. Combinado nas linhas da Lista e da Planilha do cronômetro; só projeto na janela da tarefa, na barra do cronômetro e no editor de apontamento |
+| `TaskPicker` | `TaskPicker.tsx` | "Tarefa": só tarefas abertas (categoria diferente de concluída), na ordem do cronograma (`buildRows` do Gantt) com subtarefas recuadas, ícone de status e entrega. Com projeto escolhido lista só as dele; sem projeto, agrupa por projeto e a escolha leva o projeto junto. `onChange` recebe também a tarefa escolhida. Barra do cronômetro e editor de apontamento |
+| `ProgressPicker`, `ProgressPie`, `PROGRESS_STEPS`, `nearestProgressStep` | `ProgressPicker.tsx` | Progresso da tarefa em cinco estados (0, 25, 50, 75 e 100%), cada um com um círculo preenchido na fração; grupo de rádio com setas, Home e End. Valor fora dos cinco marca o estado mais próximo e mostra o número exato. `disabled` com `title` explicando o bloqueio (tarefa-mãe, concluída) |
 | `TagPicker` | `TagPicker.tsx` | Seleção múltipla de tags com criação pelo Enter |
 | `MemberPicker` | `MemberPicker.tsx` | Seleção de responsáveis (múltipla ou única) |
 | `StatusMenu`, `PriorityMenu` | `StatusPriority.tsx` | Menus de status e prioridade. `StatusMenu` recebe o `projectId` da tarefa e lista os padrão, os do workspace e os do projeto; `onCreate` mostra "Novo status" no fim |
@@ -167,15 +169,15 @@ Hooks de dados (`apps/web/src/data/`), um arquivo por grupo. Todos chamam `backe
 | `projects.ts` | `useProjects`, `useProjectMap`, `useCreateProject`, `useUpdateProject`, `useDeleteProject` |
 | `statuses.ts` | `useStatuses`, `useCreateStatus`, `useUpdateStatus` (mudou a categoria, relê as tarefas), `useDeleteStatus` |
 | `tasks.ts` | `useTasks`, `useDependencies`, `useCreateTask`, `useUpdateTask`, `useScheduleTasks`, `useMoveTask` (arraste no Quadro, otimista com `planBoardMove`), `useDeleteTask`, dependências, `usePreviewTaskImport` (revisão sem gravar) e `useImportTasks` |
-| `timeEntries.ts` | `useRunningTimer`, `useTimeEntries`, `useStartTimer`, `useStopTimer`, criar, editar e excluir apontamento |
+| `timeEntries.ts` | `useRunningTimer`, `useTimeEntries`, `useTaskTimeEntries` (apontamentos da própria pessoa numa tarefa, chave sob `timeEntries` para ser invalidada junto), `useStartTimer`, `useStopTimer`, criar, editar e excluir apontamento |
 | `reports.ts` | `useSummaryReport`, `useDetailedReport`, `useDownloadCsv` (gera o CSV no navegador e baixa) |
 
 ## 4.6 Componentes de tela (não reutilizáveis fora da pasta)
 
 | Tela | Componentes principais |
 |---|---|
-| Cronômetro | `TimerBar` (barra do topo, modo manual, sugestões), `CalendarView` (+ `calendarLayout.ts`), `ListView`, `TimesheetView`, `EntryEditor` |
-| Tarefas | `TasksPage` (exporta `TaskListView`, `TaskFiltersButton` (com `projectId`, só os status do projeto), `GroupSortControls`, `useTaskRowContext`), `TaskRow`, `TaskBoard` (Quadro no estilo do Trello: uma coluna por status, padrão e customizados, cada uma rolando os próprios cartões; arraste, "Adicionar tarefa" no pé da coluna (`ColumnComposer`) e Alt + setas; recebe `defaults` para as tarefas criadas e `hideProject` na aba do projeto), `BoardCard` (cartão: projeto, nome, selos de prioridade, entrega, tempo, descrição, subtarefas e cronômetro, pessoas; lista de subtarefas dentro do cartão), `boardModel.ts` (`buildBoard`: cartões por coluna e subtarefas; `dropIndex`, `afterIdAt`, `isSamePlace`, `edgeSpeed`), `useBoardDrag.ts` (arraste por ponteiro, fantasma, espaço reservado, rolagem automática, pressão longa no toque), `taskGrouping.ts` (`statusOrder`: colunas e grupos), `TaskPanel` (janela da tarefa: `Modal bare` centralizado, conteúdo à esquerda e propriedades numa coluna à direita a partir de 900 px, uma coluna só abaixo disso; barra de salvar no rodapé), `taskDraft.ts` (rascunho da edição: `draftFrom`, `mergeChanges`, `withoutSaved`), `TaskFields`, `SubtaskSection`, `DependencySection`, `AllocationSection`, `TaskImportDialog` (+ `taskImportModel.ts`: contexto do prompt para IA e datas do exemplo) |
+| Cronômetro | `TimerBar` (barra do topo: descrição, projeto, tarefa, tags, faturável, modo manual, sugestões), `CalendarView` (+ `calendarLayout.ts`), `ListView`, `TimesheetView`, `EntryEditor` |
+| Tarefas | `TasksPage` (exporta `TaskListView`, `TaskFiltersButton` (com `projectId`, só os status do projeto), `GroupSortControls`, `useTaskRowContext`), `TaskRow`, `TaskBoard` (Quadro no estilo do Trello: uma coluna por status, padrão e customizados, cada uma rolando os próprios cartões; arraste, "Adicionar tarefa" no pé da coluna (`ColumnComposer`) e Alt + setas; recebe `defaults` para as tarefas criadas e `hideProject` na aba do projeto), `BoardCard` (cartão: projeto, nome, selos de prioridade, entrega, tempo, descrição, subtarefas e cronômetro, pessoas; lista de subtarefas dentro do cartão), `boardModel.ts` (`buildBoard`: cartões por coluna e subtarefas; `dropIndex`, `afterIdAt`, `isSamePlace`, `edgeSpeed`), `useBoardDrag.ts` (arraste por ponteiro, fantasma, espaço reservado, rolagem automática, pressão longa no toque), `taskGrouping.ts` (`statusOrder`: colunas e grupos), `TaskPanel` (janela da tarefa: `Modal bare` centralizado, conteúdo à esquerda e propriedades numa coluna à direita a partir de 900 px, uma coluna só abaixo disso; barra de salvar no rodapé), `taskDraft.ts` (rascunho da edição: `draftFrom`, `mergeChanges`, `withoutSaved`), `TaskFields` (com o `ProgressPicker`), `TaskTimeSection` (`TaskIntervalForm`: "Adicionar intervalo" com data, início, fim, duração e descrição; `TaskTimeEntries`: "Meus apontamentos", com início e fim editáveis na linha e excluir), `SubtaskSection`, `DependencySection`, `AllocationSection`, `TaskImportDialog` (+ `taskImportModel.ts`: contexto do prompt para IA e datas do exemplo) |
 | Projetos | `ProjectsPage` (exporta `TimeStatus`), `ProjectDialog`, `ProjectPage` (visão geral, aba Tarefas e o botão "Status do projeto" no cabeçalho) |
 | Gantt | `ProjectGantt` (barra de ferramentas), `GanttChart`, `ganttModel.ts` |
 | Linha do tempo | `TimelinePage`, `timelineModel.ts` |
@@ -201,7 +203,7 @@ Hooks de dados (`apps/web/src/data/`), um arquivo por grupo. Todos chamam `backe
 - Telas de uso raro podem vir em pedaço separado com `React.lazy` e `Suspense` (como a
   lista e o diálogo de status e o diálogo de importação por JSON). Relatórios, Gestão e
   Configurações já vêm por rota (`page()` em `app/router.tsx`). O pacote principal tem
-  cerca de 870 kB, perto do limite de aviso do build (900 kB sem compressão).
+  cerca de 886 kB, perto do limite de aviso do build (900 kB sem compressão).
   `[em andamento]`: dividir o resto do pacote por rota (Gantt, Linha do tempo).
 - No arraste do Quadro o fantasma anda pelo estilo direto (sem renderizar o quadro) e o
   quadro só renderiza quando o destino muda de coluna ou de posição. A rolagem automática

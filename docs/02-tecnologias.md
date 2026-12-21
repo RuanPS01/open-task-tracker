@@ -124,7 +124,7 @@ publicado); quem protege os dados é `firestore.rules`.
   baixado quando o modo Firebase é tentado. A lista e o diálogo de status customizados, o
   diálogo de importação por JSON e as telas de Relatórios, Gestão e Configurações também
   vêm em pedaços separados (`React.lazy`). O aviso de pedaço grande do Vite está em 900 kB
-  (`chunkSizeWarningLimit`); o pacote principal tem cerca de 870 kB.
+  (`chunkSizeWarningLimit`); o pacote principal tem cerca de 886 kB.
 - A web usa CSS Modules (`*.module.css`) mais os tokens globais.
 - PWA sem dependência extra: o plugin `apps/web/pwa/plugin.ts` (registrado no
   `vite.config.ts`, só no build) grava `dist/sw.js` com a lista de arquivos publicados e
