@@ -1,0 +1,89 @@
+/* Cinco estados lado a lado numa trilha arredondada. O estado escolhido e os anteriores
+   ficam na cor de destaque (linhas e ícones usam --accent-strong, que tem contraste nos
+   dois temas); os seguintes ficam apagados. */
+.group {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+  max-width: 240px;
+  padding: 3px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-muted);
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px 0 3px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-faint);
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    color 0.12s;
+}
+
+.step:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+}
+
+.step:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.reached,
+.reached:hover:not(:disabled) {
+  color: var(--accent-strong);
+}
+
+.checked,
+.checked:hover:not(:disabled) {
+  border-color: var(--accent-subtle-border);
+  background: var(--accent-subtle);
+  color: var(--accent-strong);
+}
+
+.label {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.checked .label {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.pie {
+  flex-shrink: 0;
+}
+
+.pieRing {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.pieFill {
+  fill: currentColor;
+}
+
+.disabled {
+  opacity: 0.6;
+}
+
+.disabled .step {
+  cursor: not-allowed;
+}

@@ -3,11 +3,11 @@
 // propriedades. Em telas estreitas vira uma coluna só. Tarefa nova trabalha num rascunho e só grava ao clicar em
 // "Criar tarefa". Tarefa existente também: nome, descrição, propriedades e notas ficam
 // num rascunho até "Salvar" (ou Ctrl+Enter), e fechar com alterações pendentes pergunta
-// antes. Subtarefas, dependências, cronômetro e o botão de concluir agem na hora, porque
-// são outros registros ou ações rápidas.
+// antes. Subtarefas, dependências, cronômetro, intervalos de tempo e o botão de concluir
+// agem na hora, porque são outros registros ou ações rápidas.
 import type { Task } from '@ott/shared';
 import clsx from 'clsx';
-import { ChevronDown, ChevronRight, Copy, MoreHorizontal, NotebookPen, Play, Square, Trash2, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Copy, ListPlus, MoreHorizontal, NotebookPen, Play, Square, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useCreateTask, useDeleteTask, useTasks, useUpdateTask } from '../../data/tasks';
 import { useRunningTimer, useStartTimer, useStopTimer } from '../../data/timeEntries';
@@ -25,6 +25,7 @@ import { AllocationSection } from './AllocationSection';
 import { DependencySection } from './DependencySection';
 import { SubtaskSection } from './SubtaskSection';
 import { TaskFields, type TaskDraft } from './TaskFields';
+import { TaskIntervalForm, TaskTimeEntries } from './TaskTimeSection';
 import { draftFrom, hasChanges, mergeChanges, withoutSaved, withoutStatus } from './taskDraft';
 import { useTaskPanel, type TaskPanelState } from './TaskPanelContext';
 import styles from './TaskPanel.module.css';
@@ -207,6 +208,7 @@ function EditTask({ task, tasks, onClose }: { task: Task; tasks: Task[]; onClose
   const panel = useTaskPanel();
   const [changes, setChanges] = useState<Partial<TaskDraft>>({});
   const [showNotes, setShowNotes] = useState(false);
+  const [addingInterval, setAddingInterval] = useState(false);
   /** Ação (fechar, abrir outra tarefa) segurada até a pessoa decidir o que fazer com o rascunho. */
   const [leaving, setLeaving] = useState<(() => void) | null>(null);
 
@@ -375,23 +377,37 @@ function EditTask({ task, tasks, onClose }: { task: Task; tasks: Task[]; onClose
                   </span>
                 ) : null}
               </div>
-              {timerHere ? (
-                <Button size="sm" variant="primary" icon={<Square fill="currentColor" />} onClick={() => running && stopTimer.mutate(running)}>
-                  {t.tasks.stopTimer}
-                </Button>
-              ) : (
+              <div className={styles.trackedActions}>
+                {timerHere ? (
+                  <Button size="sm" variant="primary" icon={<Square fill="currentColor" />} onClick={() => running && stopTimer.mutate(running)}>
+                    {t.tasks.stopTimer}
+                  </Button>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="subtle"
+                    icon={<Play fill="currentColor" />}
+                    onClick={() => startTimer.mutate({ taskId: task.id, description: task.name })}
+                    loading={startTimer.isPending}
+                  >
+                    {t.tasks.startTimer}
+                  </Button>
+                )}
                 <Button
                   size="sm"
                   variant="subtle"
-                  icon={<Play fill="currentColor" />}
-                  onClick={() => startTimer.mutate({ taskId: task.id, description: task.name })}
+                  icon={<ListPlus />}
+                  onClick={() => setAddingInterval(!addingInterval)}
+                  aria-expanded={addingInterval}
                 >
-                  {t.tasks.startTimer}
+                  {t.tasks.addInterval}
                 </Button>
-              )}
+              </div>
             </div>
+            {addingInterval && <TaskIntervalForm task={task} onClose={() => setAddingInterval(false)} />}
           </div>
           <div className={styles.rest}>
+            <TaskTimeEntries task={task} />
             <SubtaskSection task={task} subtasks={children} />
             <DependencySection task={task} tasks={tasks} />
             <AllocationSection task={task} tasks={tasks} />

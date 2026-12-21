@@ -152,6 +152,8 @@ export function createBackend(options: BackendOptions) {
     },
     timeEntries: {
       list: (workspaceId: Id, from: string, to: string) => timeEntries.listTimeEntries(ctx, workspaceId, { from, to }),
+      /** Apontamentos da própria pessoa numa tarefa (janela da tarefa). */
+      listByTask: fn(timeEntries.listTaskTimeEntries),
       start: fn(timeEntries.startTimer),
       create: fn(timeEntries.createTimeEntry),
       update: fn(timeEntries.updateTimeEntry),

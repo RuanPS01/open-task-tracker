@@ -8,6 +8,7 @@ import {
   MAX_TIME_ENTRY_SECONDS,
   addDays,
   createTimeEntrySchema,
+  idSchema,
   startTimerSchema,
   timeEntriesQuerySchema,
   updateTimeEntrySchema,
@@ -130,6 +131,23 @@ export async function listTimeEntries(ctx: Ctx, workspaceId: Id, raw: { from: st
     .filter((doc) => doc.stop === null || doc.stop > from)
     .sort((a, b) => b.start.localeCompare(a.start))
     .map((doc) => toTimeEntry(doc, now));
+}
+
+/**
+ * Apontamentos da própria pessoa numa tarefa, do mais recente para o mais antigo (seção de
+ * tempo da janela da tarefa). Só a tarefa pedida: as subtarefas têm os próprios.
+ */
+export async function listTaskTimeEntries(ctx: Ctx, workspaceId: Id, rawTaskId: Id): Promise<TimeEntry[]> {
+  const { uid } = await loadWorkspace(ctx, workspaceId);
+  const taskId = parse(idSchema, rawTaskId);
+  // Duas igualdades sem ordenação: o Firestore responde juntando os índices simples, sem
+  // índice composto. A ordem é feita aqui.
+  const docs = await ctx.store.list<TimeEntryDoc>(paths.timeEntries(workspaceId), [
+    where('userId', '==', uid),
+    where('taskId', '==', taskId),
+  ]);
+  const now = ctx.now().getTime();
+  return docs.sort((a, b) => b.start.localeCompare(a.start)).map((doc) => toTimeEntry(doc, now));
 }
 
 /** Para o cronômetro rodando da pessoa (pode estar em outro workspace), no mesmo lote. */

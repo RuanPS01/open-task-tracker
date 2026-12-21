@@ -135,7 +135,14 @@ sequenceDiagram
   B->>B: invalida apontamentos, tarefas, projetos e relatórios
 ```
 
-Com o cronômetro rodando, editar descrição, projeto, tags ou faturável na barra altera o
+**Projeto e tarefa na barra.** "Projeto" escolhe só o projeto; "Tarefa" (`TaskPicker`)
+lista as tarefas abertas (categoria diferente de concluída) do projeto escolhido, na ordem
+do cronograma e com as subtarefas recuadas, ou de todos os projetos agrupadas por projeto
+quando nenhum foi escolhido (a tarefa leva o projeto junto). Trocar de projeto solta a
+tarefa do projeto anterior. Escolher uma tarefa com a descrição vazia usa o nome dela como
+descrição. O editor de apontamento (calendário) tem os mesmos dois seletores.
+
+Com o cronômetro rodando, editar descrição, projeto, tarefa, tags ou faturável na barra altera o
 apontamento em andamento na hora. A barra lateral mostra um cartão do cronômetro
 rodando em qualquer tela que não seja o Cronômetro.
 
@@ -175,7 +182,20 @@ meia-noite.
   Continuar editando, Descartar e Salvar; a ação pedida segue depois da escolha. Fechar a
   aba do navegador pede confirmação do próprio navegador.
 - Gravam na hora, fora do rascunho: concluir ou reabrir pelo botão do cabeçalho, as
-  subtarefas (cada uma é uma tarefa), dependências, cronômetro, duplicar e excluir.
+  subtarefas (cada uma é uma tarefa), dependências, cronômetro, intervalos de tempo,
+  duplicar e excluir.
+- **Tempo na janela da tarefa** (tarefa existente): o bloco "Tempo registrado" tem
+  "Iniciar cronômetro nesta tarefa" (ou "Parar cronômetro", se é o dela que está rodando) e
+  "Adicionar intervalo", que abre data, início, fim, duração e descrição (vazia usa o nome
+  da tarefa). O padrão é uma hora terminando agora; fim antes do início passa da
+  meia-noite, como no modo manual. "Adicionar intervalo" cria um apontamento encerrado
+  ligado à tarefa (`timeEntries.create` com `taskId`), que soma nas horas da tarefa e do
+  projeto. Abaixo, "Meus apontamentos" (`timeEntries.listByTask`) lista os apontamentos da
+  própria pessoa na tarefa, cinco por vez, com início e fim editáveis na linha e excluir
+  (com confirmação); o que está rodando aparece com o selo "Rodando".
+- **Progresso** é escolhido em cinco estados (0, 25, 50, 75 e 100%, `ProgressPicker`).
+  Fica bloqueado na tarefa-mãe (vem das filhas) e na concluída (100%); valor fora dos cinco
+  (média das filhas, importação) aparece no estado mais próximo, com o número exato.
 - Subtarefa herda o projeto da mãe. Mudar o projeto da mãe leva a árvore junto.
 - Concluir marca progresso 100% e `completedAt`; reabrir volta o progresso a 0. Vale
   igual para status customizado: o que conta é a categoria dele (seção 7.12).

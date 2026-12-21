@@ -29,6 +29,16 @@ export function useTimeEntries(from: string, to: string) {
   });
 }
 
+/** Apontamentos da própria pessoa numa tarefa (janela da tarefa), do mais recente ao mais antigo. */
+export function useTaskTimeEntries(taskId: Id) {
+  const wid = useWorkspaceId();
+  return useQuery({
+    queryKey: keys.taskTimeEntries(wid, taskId),
+    queryFn: () => backend().timeEntries.listByTask(wid, taskId),
+    staleTime: 15_000,
+  });
+}
+
 /** Tudo que depende de horas registradas: listas, cronômetro, tarefas, projetos, relatórios. */
 function invalidateTracking(client: QueryClient, wid: Id) {
   void client.invalidateQueries({ queryKey: keys.timer });
