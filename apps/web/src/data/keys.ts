@@ -18,6 +18,8 @@ export const keys = {
   dependencies: (wid: Id) => ['ws', wid, 'dependencies'] as const,
   timeEntries: (wid: Id) => ['ws', wid, 'time-entries'] as const,
   timeEntriesRange: (wid: Id, from: string, to: string) => ['ws', wid, 'time-entries', from, to] as const,
+  /** Fica sob `timeEntries` para ser invalidada junto com tudo que depende de horas. */
+  taskTimeEntries: (wid: Id, taskId: Id) => ['ws', wid, 'time-entries', 'task', taskId] as const,
   reports: (wid: Id) => ['ws', wid, 'reports'] as const,
   report: (wid: Id, kind: string, params: unknown) => ['ws', wid, 'reports', kind, params] as const,
 };

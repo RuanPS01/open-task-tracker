@@ -1,9 +1,10 @@
 // Barra do cronômetro no topo da tela Cronômetro, como no Toggl Track:
-// descrição, projeto ou tarefa, tags, faturável, relógio e botão iniciar/parar.
-// Com o cronômetro rodando, editar qualquer campo altera o apontamento em andamento.
-import { formatClock, fromIsoDate, toIsoDate, type Id, type TimeEntry } from '@ott/shared';
+// descrição, projeto, tarefa aberta do projeto, tags, faturável, relógio e botão
+// iniciar/parar. Com o cronômetro rodando, editar qualquer campo altera o apontamento em
+// andamento.
+import { formatClock, fromIsoDate, toIsoDate, type Id, type Task, type TimeEntry } from '@ott/shared';
 import clsx from 'clsx';
-import { CircleDollarSign, Clock, Folder, Hash, ListPlus, Play, Plus, Square } from 'lucide-react';
+import { CircleDollarSign, Clock, Folder, Hash, ListChecks, ListPlus, Play, Plus, Square } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useProjectMap } from '../../data/projects';
 import { useTasks } from '../../data/tasks';
@@ -17,6 +18,8 @@ import {
 import { useTags } from '../../data/workspace';
 import { ProjectTaskPicker } from '../../components/pickers/ProjectTaskPicker';
 import { TagPicker } from '../../components/pickers/TagPicker';
+import { TaskPicker } from '../../components/pickers/TaskPicker';
+import { TaskStatusIcon } from '../../components/pickers/TaskStatus';
 import { DurationInput, TimeInput } from '../../components/pickers/TimeInputs';
 import { Calendar } from '../../components/ui/Calendar';
 import { ProjectLabel } from '../../components/ui/ProjectLabel';
@@ -114,6 +117,18 @@ export function TimerBar({ recentEntries, defaultDate }: { recentEntries: TimeEn
     } else {
       setDraft((value) => ({ ...value, ...change }));
     }
+  };
+
+  // Trocar de projeto solta a tarefa do projeto anterior (a camada de dados faz o mesmo).
+  const changeProject = (projectId: Id | null) =>
+    apply({ projectId, taskId: projectId === current.projectId ? current.taskId : null });
+
+  // Escolher a tarefa sem ter digitado nada usa o nome dela como descrição, como o botão
+  // de cronômetro da janela da tarefa.
+  const changeTask = (value: { projectId: Id | null; taskId: Id | null }, picked: Task | null) => {
+    const blank = descriptionText.trim() === '';
+    apply({ ...value, ...(picked && blank ? { description: picked.name } : {}) });
+    if (picked && blank) setDescriptionText(picked.name);
   };
 
   const suggestions = useSuggestions(running ? '' : descriptionText, recentEntries);
@@ -242,21 +257,40 @@ export function TimerBar({ recentEntries, defaultDate }: { recentEntries: TimeEn
       </div>
 
       <ProjectTaskPicker
+        projectsOnly
         placement="bottom-end"
-        value={{ projectId: current.projectId, taskId: current.taskId }}
-        onChange={(value) => apply(value)}
+        value={{ projectId: current.projectId, taskId: null }}
+        onChange={({ projectId }) => changeProject(projectId)}
         trigger={({ ref, getProps }) =>
           project ? (
-            <button ref={ref} type="button" className={styles.projectChip} {...getProps()}>
-              <ProjectLabel name={project.name} color={project.color} taskName={task?.name} />
+            <button ref={ref} type="button" className={styles.projectChip} title={t.timer.project} {...getProps()}>
+              <ProjectLabel name={project.name} color={project.color} />
             </button>
           ) : (
             <button ref={ref} type="button" className={styles.pill} {...getProps()}>
               <Folder size={14} />
-              <span>{t.timer.projectOrTask}</span>
+              <span>{t.timer.project}</span>
             </button>
           )
         }
+      />
+
+      <TaskPicker
+        placement="bottom-end"
+        value={{ projectId: current.projectId, taskId: current.taskId }}
+        onChange={changeTask}
+        trigger={({ ref, getProps }) => (
+          <button
+            ref={ref}
+            type="button"
+            className={clsx(styles.pill, task && styles.pillActive)}
+            title={task ? `${t.timer.task}: ${task.name}` : t.timer.task}
+            {...getProps()}
+          >
+            {task ? <TaskStatusIcon task={task} size={14} /> : <ListChecks size={14} />}
+            <span>{task ? task.name : t.timer.task}</span>
+          </button>
+        )}
       />
 
       <TagPicker

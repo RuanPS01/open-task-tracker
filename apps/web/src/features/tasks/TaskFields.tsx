@@ -32,6 +32,7 @@ import { DateRangePicker } from '../../components/pickers/DateRangePicker';
 import { MemberPicker } from '../../components/pickers/MemberPicker';
 import pickerStyles from '../../components/pickers/Picker.module.css';
 import { ProjectTaskPicker } from '../../components/pickers/ProjectTaskPicker';
+import { ProgressPicker } from '../../components/pickers/ProgressPicker';
 import { PriorityMenu, StatusMenu } from '../../components/pickers/StatusPriority';
 import { TagPicker } from '../../components/pickers/TagPicker';
 import { PriorityIcon } from '../../components/pickers/TaskIcons';
@@ -305,17 +306,12 @@ export function TaskFields({
       {showProgress && (
         <Row icon={<Gauge />} label={t.tasks.progress}>
           <div className={styles.progress}>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              step={5}
+            <ProgressPicker
               value={values.progress}
               disabled={isSummary || values.status === 'done'}
-              onChange={(event) => onChange({ progress: Number(event.target.value) })}
-              aria-label={t.tasks.progress}
+              title={isSummary ? t.tasks.progressFromSubtasks : values.status === 'done' ? t.tasks.progressDone : undefined}
+              onChange={(progress) => onChange({ progress })}
             />
-            <span className="tabular">{values.progress}%</span>
           </div>
         </Row>
       )}
